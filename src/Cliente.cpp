@@ -1,0 +1,117 @@
+#include "Cliente.hpp"
+#include "SistemaPago.hpp"
+#include "Servidor.hpp"
+#include "Buscador.hpp"
+
+#include <iostream>
+#include <thread>
+#include <chrono>
+#include <random>
+#include <string>
+#include <fstream>
+
+extern SistemaPago payment;
+extern Servidor servidor;
+extern std::mutex mtx_cout;
+
+static const std::vector<std::string> diccionario = {
+    "hola", "adios", "casa", "perro", "gato",
+    "leyes", "cliente", "pago", "trabajo", "papa"};
+
+static const std::vector<std::string> libros = {
+    "17 LEYES DEL TRABAJO EN EQUIPO.txt",
+    "21 LEYES DEL LIDERAZGO - JOHN C. MAXWELL.txt",
+    "25 MANERAS DE GANARSE A LA GENTE - .txt",
+    "Abe Shana - La última sirena.txt",
+    "ACTITUD DE VENCEDOR - JOHN C. MAXWELL.txt",
+    "El Oro Y La Ceniza - Abecassis Eliette .txt",
+    "SEAMOS PERSONAS DE INFLUENCIA - JOHN MAXWELL.txt",
+    "VIVE TU SUEÑO - JOHN MAXWELL.txt"};
+
+int contar_lineas(const std::string &archivo)
+{
+    std::ifstream f(archivo);
+    int lineas = 0;
+    std::string tmp;
+    while (std::getline(f, tmp))
+        lineas++;
+    return lineas;
+}
+
+void Cliente::run()
+{
+
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "CLIENTE " << id << ": esperando servidor" << std::endl;
+    }
+
+    servidor.request_access(type, id);
+
+    auto start_time = std::chrono::high_resolution_clock::now();
+
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "CLIENTE " << id << ": BUSCANDO..." << std::endl;
+    }
+
+    for (int i = 0; i < 2; i++) // número de libros por cliente
+    {
+        std::string palabra = diccionario[rand() % diccionario.size()];
+        std::string archivo = libros[rand() % libros.size()];
+        int total_lineas = contar_lineas(archivo);
+        int mitad = total_lineas / 2;
+
+        Buscador b1, b2;
+
+        std::thread t1(&Buscador::buscar_palabra, &b1, palabra, archivo, 0, mitad, id);
+        std::thread t2(&Buscador::buscar_palabra, &b2, palabra, archivo, mitad + 1, total_lineas, id);
+
+        t1.join();
+        t2.join();
+
+        b1.encontrado.insert(b1.encontrado.end(),
+                            b2.encontrado.begin(),
+                            b2.encontrado.end());
+
+        {
+            std::lock_guard<std::mutex> lock(mtx_cout);
+            for (auto &r : b1.encontrado)
+            {
+                std::cout << "Cliente " << id
+                          << " [" << archivo << "] linea " << r.linea
+                          << " (" << r.anterior << " " << palabra << " " << r.posterior << ")\n";
+            }
+        }
+
+        if (type == TipoCliente::PREMIUM_LIMITADO)
+        {
+            dineroBanco--;
+
+            if (dineroBanco <= 0)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(mtx_cout);
+                    std::cout << "Cliente " << id << " sin saldo → recargando...\n";
+                }
+
+                payment.request_payment(this);
+            }
+        }
+    }
+
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duracion = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "CLIENTE " << id << " tiempo: " << duracion.count() << " ms\n";
+    }
+
+    servidor.release_access(id);
+
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "CLIENTE " << id << ": termina\n";
+    }
+}
