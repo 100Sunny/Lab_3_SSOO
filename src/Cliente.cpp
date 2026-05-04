@@ -66,10 +66,9 @@ void Cliente::run()
         file_size_checker.close();
 
         int mitad = total_bytes / 2;
+        int l_inicio_h2 = calcular_linea_inicial("libros/" + archivo, mitad);
 
         Buscador b1, b2;
-
-        int l_inicio_h2 = calcular_linea_inicial("libros/" + archivo, mitad);
 
         std::thread t1(&Buscador::buscar_palabra, &b1, palabra, archivo, 0, mitad, 1, id);
         std::thread t2(&Buscador::buscar_palabra, &b2, palabra, archivo, mitad, total_bytes, l_inicio_h2, id);
@@ -77,17 +76,22 @@ void Cliente::run()
         t1.join();
         t2.join();
 
-        b1.encontrado.insert(b1.encontrado.end(),
-                            b2.encontrado.begin(),
-                            b2.encontrado.end());
-
         {
             std::lock_guard<std::mutex> lock(mtx_cout);
-            for (auto &r : b1.encontrado)
-            {
-                std::cout << "[Cliente " << id
-                          << " inicio:]"  << b1.start << " - final:" << b1.end << "] :: línea " << r.linea
-                          << " :: ... " << r.anterior << " " << palabra << " " << r.posterior << " ..." << std::endl;
+            
+            std::cout << "CLIENTE " << id << " procesando libro: [" << archivo << "]" << std::endl;
+            std::cout << "Palabra buscada: \"" << palabra << "\"" << std::endl;
+
+            // Imprimir resultados del Hilo 1
+            for (auto &r : b1.encontrado) {
+                std::cout << "[Cliente " << id << " | Hilo 1 | Línea " << r.linea << "]: " 
+                        << "... " << r.anterior << " " << palabra << " " << r.posterior << " ..." << std::endl;
+            }
+
+            // Imprimir resultados del Hilo 2
+            for (auto &r : b2.encontrado) {
+                std::cout << "[Cliente " << id << " | Hilo 2 | Línea " << r.linea << "]: " 
+                        << "... " << r.anterior << " " << palabra << " " << r.posterior << " ..." << std::endl;
             }
         }
 
