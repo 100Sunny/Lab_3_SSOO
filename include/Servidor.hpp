@@ -1,12 +1,11 @@
 #ifndef SERVIDOR_HPP
-#define SERVIDOR_HPP // Me pone los includes si no estan hechos
+#define SERVIDOR_HPP //Me pone los includes si no estan hechos
 
 #include <mutex>
 #include <condition_variable>
 #include "Cliente.hpp"
 
-class Servidor
-{
+class Servidor {
 private:
     std::mutex mtx;
     std::condition_variable cv;
