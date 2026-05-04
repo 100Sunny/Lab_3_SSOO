@@ -10,7 +10,7 @@ public:
     int id, start, end;
     std::vector<Resultado> encontrado;
 
-    void buscar_palabra(std::string palabra, std::string archivo, int inicio, int fin, int id);
+    void buscar_palabra(std::string palabra, std::string archivo, int inicio, int fin, int linea_base, int id);
 };
 
 #endif

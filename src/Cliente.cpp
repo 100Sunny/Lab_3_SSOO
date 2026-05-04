@@ -28,13 +28,13 @@ static const std::vector<std::string> libros = {
     "SEAMOS PERSONAS DE INFLUENCIA - JOHN MAXWELL.txt",
     "VIVE TU SUEÑO - JOHN MAXWELL.txt"};
 
-int contar_lineas(const std::string &archivo)
-{
-    std::ifstream f(archivo);
-    int lineas = 0;
-    std::string tmp;
-    while (std::getline(f, tmp))
-        lineas++;
+int calcular_linea_inicial(const std::string& ruta, long offset) {
+    std::ifstream f(ruta, std::ios::binary);
+    int lineas = 1;
+    char c;
+    for (long i = 0; i < offset && f.get(c); ++i) {
+        if (c == '\n') lineas++;
+    }
     return lineas;
 }
 
@@ -59,13 +59,20 @@ void Cliente::run()
     {
         std::string palabra = diccionario[rand() % diccionario.size()];
         std::string archivo = libros[rand() % libros.size()];
-        int total_lineas = contar_lineas(archivo);
-        int mitad = total_lineas / 2;
+
+        std::string ruta = "libros/" + archivo;
+        std::ifstream file_size_checker(ruta, std::ios::binary | std::ios::ate);
+        std::streamsize total_bytes = file_size_checker.tellg(); // Obtiene el tamaño total
+        file_size_checker.close();
+
+        int mitad = total_bytes / 2;
 
         Buscador b1, b2;
 
-        std::thread t1(&Buscador::buscar_palabra, &b1, palabra, archivo, 0, mitad, id);
-        std::thread t2(&Buscador::buscar_palabra, &b2, palabra, archivo, mitad + 1, total_lineas, id);
+        int l_inicio_h2 = calcular_linea_inicial("libros/" + archivo, mitad);
+
+        std::thread t1(&Buscador::buscar_palabra, &b1, palabra, archivo, 0, mitad, 1, id);
+        std::thread t2(&Buscador::buscar_palabra, &b2, palabra, archivo, mitad, total_bytes, l_inicio_h2, id);
 
         t1.join();
         t2.join();
@@ -78,9 +85,9 @@ void Cliente::run()
             std::lock_guard<std::mutex> lock(mtx_cout);
             for (auto &r : b1.encontrado)
             {
-                std::cout << "Cliente " << id
-                          << " [" << archivo << "] linea " << r.linea
-                          << " (" << r.anterior << " " << palabra << " " << r.posterior << ")\n";
+                std::cout << "[Cliente " << id
+                          << " inicio:]"  << b1.start << " - final:" << b1.end << "] :: línea " << r.linea
+                          << " :: ... " << r.anterior << " " << palabra << " " << r.posterior << " ..." << std::endl;
             }
         }
 
