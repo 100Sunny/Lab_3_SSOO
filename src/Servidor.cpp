@@ -3,11 +3,13 @@
 
 extern std::mutex mtx_cout;
 
-Servidor::Servidor(int max_clients) {
+Servidor::Servidor(int max_clients)
+{
     max_buscando = max_clients;
 }
 
-void Servidor::request_access(TipoCliente type, int id) {
+void Servidor::request_access(TipoCliente type, int id)
+{
     std::unique_lock<std::mutex> lock(mtx);
 
     // Marcar que está esperando
@@ -18,7 +20,8 @@ void Servidor::request_access(TipoCliente type, int id) {
     else
         waiting_ilimitado++;
 
-    cv.wait(lock, [&]() {
+    cv.wait(lock, [&]()
+            {
         // Hay hueco
         if (buscando >= max_buscando){
             std::cout << "El cliente " << id << " esta esperando a que haya hueco para buscar la palabra."<< std::endl;
@@ -42,16 +45,15 @@ void Servidor::request_access(TipoCliente type, int id) {
             }
         }
 
-        return true;
-    });// La condicion del cv
+        return true; }); // La condicion del cv
 
     // Si cumple la cv entra
     buscando++;
     clientes_atendidos++;
-{
-    std::lock_guard<std::mutex> lock(mtx_cout);
-    std::cout << "El cliente " << id << "(" << type << ")" << " esta siendo atendido." << std::endl;
-}
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "El cliente " << id << "(" << type << ")" << " esta siendo atendido." << std::endl;
+    }
     if (type == TipoCliente::CUENTA_GRATUITA)
         waiting_free--;
     else if (type == TipoCliente::PREMIUM_LIMITADO)
@@ -60,14 +62,15 @@ void Servidor::request_access(TipoCliente type, int id) {
         waiting_ilimitado--;
 }
 
-void Servidor::release_access(int id) {
+void Servidor::release_access(int id)
+{
     std::unique_lock<std::mutex> lock(mtx);
 
     buscando--;
-{
-    std::lock_guard<std::mutex> lock(mtx_cout);
-    std::cout << "Cliente " << id << " sale" << std::endl;
-}
+    {
+        std::lock_guard<std::mutex> lock(mtx_cout);
+        std::cout << "Cliente " << id << " sale" << std::endl;
+    }
 
     cv.notify_all(); // despierta a todos para reevaluar el cv
 }

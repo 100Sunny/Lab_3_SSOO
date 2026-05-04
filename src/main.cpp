@@ -6,10 +6,11 @@
 #include "Servidor.hpp"
 
 SistemaPago payment;
-Servidor servidor(2);//max clintes que pueden buscar
+Servidor servidor(2); // max clintes que pueden buscar
 std::mutex mtx_cout;
 
-int main() {
+int main()
+{
     srand(time(NULL));
 
     std::thread hilo_pago(&SistemaPago::hilo_sistema_pago, &payment);
@@ -18,7 +19,8 @@ int main() {
     int num_clientes = 5;
     std::vector<Cliente> c(num_clientes);
 
-    for (int i = 0; i < num_clientes; i++) {
+    for (int i = 0; i < num_clientes; i++)
+    {
         c[i].id = i + 1;
         c[i].dineroBanco = rand() % 3;
 

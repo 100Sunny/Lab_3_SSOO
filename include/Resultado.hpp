@@ -3,7 +3,8 @@
 
 #include <string>
 
-class Resultado {
+class Resultado
+{
 public:
     int linea;
     std::string anterior, posterior;
