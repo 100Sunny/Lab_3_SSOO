@@ -1,3 +1,15 @@
+/**
+ * @file Cliente.hpp
+ * @author Sergio Alcaide Nieto & Marta Roiloa García
+ * @date Abril 2026
+ * @brief Declaración de la clase Cliente y el enumerado TipoCliente.
+ * * Asignatura: Sistemas Operativos II
+ * Práctica 3: Programación Multihilo - Buscador SSOOIIGLE
+ * * Descripción: Define la entidad Cliente, sus tipos de cuenta, saldo 
+ * y la cabecera de la rutina de ejecución de su hilo principal. Incluye
+ * la sobrecarga del operador de inserción para poder imprimir el tipo de cuenta.
+ */
+
 #ifndef CLIENTE_HPP
 #define CLIENTE_HPP // Me pone los includes si no estan hechos
 
@@ -38,5 +50,4 @@ public:
 
     void run(); // función principal del hilo
 };
-
 #endif

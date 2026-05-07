@@ -1,3 +1,15 @@
+/**
+ * @file Servidor.hpp
+ * @author Sergio Alcaide Nieto & Marta Roiloa García
+ * @date Abril 2026
+ * @brief Declaración de la clase Servidor y variables de sincronización.
+ * * Asignatura: Sistemas Operativos II
+ * Práctica 3: Programación Multihilo - Buscador SSOOIIGLE
+ * * Descripción: Define la estructura del servidor encargado de gestionar 
+ * la concurrencia de los clientes usando mutex y variables de condición, 
+ * llevando el control del límite de clientes buscando simultáneamente.
+ */
+
 #include "Servidor.hpp"
 #include <iostream>
 

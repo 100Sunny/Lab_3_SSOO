@@ -1,9 +1,26 @@
+/**
+ * @file SistemaPago.cpp
+ * @author Sergio Alcaide Nieto & Marta Roiloa García
+ * @date Abril 2026
+ * @brief Implementación del sistema de pagos y recargas concurrentes.
+ * * Asignatura: Sistemas Operativos II
+ * Práctica 3: Programación Multihilo - Buscador SSOOIIGLE
+ * * Descripción: Implementa la lógica para gestionar la cola de pagos 
+ * de los clientes utilizando variables de condición y exclusión mutua. 
+ * Simula el tiempo de recarga y actualiza el saldo del cliente.
+ */
+
 #include "SistemaPago.hpp"
 #include "Cliente.hpp"
 #include <iostream>
 #include <thread>
+#include <chrono>
 
 extern std::mutex mtx_cout;
+
+// Constantes para evitar valores numéricos directos en el código
+const int TIEMPO_RECARGA_MS = 500;
+const int CANTIDAD_RECARGA = 10;
 
 void SistemaPago::request_payment(Cliente *c)
 {
@@ -38,13 +55,13 @@ void SistemaPago::hilo_sistema_pago()
         lock.unlock();
 
         // Simular pago
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(TIEMPO_RECARGA_MS));
         {
             std::lock_guard<std::mutex> lock(mtx_cout);
             std::cout << "Cliente " << c->id << " recargando saldo..." << std::endl;
         }
 
-        c->dineroBanco += 10; // recarga
+        c->dineroBanco += CANTIDAD_RECARGA; // recarga
 
         lock.lock();
         c->waiting_payment = false;

@@ -1,3 +1,16 @@
+/**
+ * @file Buscador.cpp
+ * @author Sergio Alcaide Nieto & Marta Roiloa García
+ * @date Abril 2026
+ * @brief Implementación mejorada con saltos de bytes (seekg) y normalización.
+ * * Asignatura: Sistemas Operativos II
+ * Práctica 3: Programación Multihilo - Buscador SSOOIIGLE
+ * * Descripción: Implementa la lógica de apertura del fichero, salto de líneas,
+ * búsqueda de la palabra y extracción de las palabras anterior y posterior.
+ * Hace uso de std::mutex y std::lock_guard para garantizar la exclusión 
+ * mutua al escribir en el vector de resultados del cliente.
+ */
+
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -6,8 +19,9 @@
 #include <cctype>
 #include <mutex>
 
+#include "Cliente.hpp" 
+#include "Resultado.hpp"
 #include "Buscador.hpp"
-#include "Cliente.hpp"
 
 extern std::mutex mtx_cout;
 

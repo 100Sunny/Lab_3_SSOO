@@ -1,3 +1,15 @@
+/**
+ * @file Buscador.hpp
+ * @author Sergio Alcaide Nieto & Marta Roiloa García
+ * @date Abril 2026
+ * @brief Declaración de la clase Buscador.
+ * * Asignatura: Sistemas Operativos II
+ * Práctica 3: Programación Multihilo - Buscador SSOOIIGLE
+ * * Descripción: Define la clase Buscador, encargada de almacenar el 
+ * estado de los hilos de búsqueda (límites, id, resultados encontrados) 
+ * y declara la función principal de búsqueda concurrente de palabras.
+ */
+
 #ifndef BUSCADOR_HPP
 #define BUSCADOR_HPP
 
