@@ -78,3 +78,4 @@ Se han implementado todos los requisitos de la autoevaluación:
 ## 👩‍💻 Autor
 
 Marta Roiloa Garcia
+Sergio Alcaide Nieto
